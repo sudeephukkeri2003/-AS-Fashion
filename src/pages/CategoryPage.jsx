@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/ProductGrid.jsx'
-import { categories, products } from '../data/products.js'
+import { categories } from '../data/products.js'
 
-function CategoryPage({ onAddToCart, wishlist, onToggleWishlist }) {
+function CategoryPage({ products, onAddToCart, wishlist, onToggleWishlist, productsLoading }) {
   const { category: slug } = useParams()
   const [searchParams] = useSearchParams()
 
@@ -27,7 +27,8 @@ function CategoryPage({ onAddToCart, wishlist, onToggleWishlist }) {
       const matchesSearch =
         !query ||
         product.name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query)
+        product.category.toLowerCase().includes(query) ||
+        product.productType?.toLowerCase().includes(query)
 
       const matchesRating =
         ratingFilter === 'all' || product.rating >= 4.7
@@ -129,7 +130,9 @@ function CategoryPage({ onAddToCart, wishlist, onToggleWishlist }) {
         </div>
       </div>
 
-      {visibleProducts.length > 0 ? (
+      {productsLoading ? (
+        <p className="catalog-empty">Loading this collection…</p>
+      ) : visibleProducts.length > 0 ? (
         <ProductGrid
           products={visibleProducts}
           onAddToCart={onAddToCart}

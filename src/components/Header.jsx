@@ -1,11 +1,53 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { categories } from '../data/products.js'
+import { supabase } from '../supabaseClient.js'
 
 function Header({ cartCount, wishlistCount }) {
   const [search, setSearch] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isSignedIn, setIsSignedIn] = useState(null)
+  const [isAdmin, setIsAdmin] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    let active = true
+
+    async function checkAdmin(session) {
+      if (!session) {
+        if (active) {
+          setIsSignedIn(false)
+          setIsAdmin(false)
+        }
+        return
+      }
+
+      if (active) setIsSignedIn(true)
+
+      const { data, error } = await supabase.rpc('is_store_admin')
+      const selectedRole = sessionStorage.getItem('spy-auth-role')
+      if (active) {
+        setIsAdmin(
+          !error &&
+          data === true &&
+          (selectedRole === null || selectedRole === 'admin')
+        )
+      }
+    }
+
+    supabase.auth.getSession().then(({ data }) => checkAdmin(data.session))
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      checkAdmin(session)
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
 
   function handleSearch(event) {
     event.preventDefault()
@@ -20,6 +62,11 @@ function Header({ cartCount, wishlistCount }) {
 
   function closeMenu() {
     setMenuOpen(false)
+  }
+
+  async function handleSignOut() {
+    await supabase.auth.signOut()
+    sessionStorage.removeItem('spy-auth-role')
   }
 
   return (
@@ -53,6 +100,11 @@ function Header({ cartCount, wishlistCount }) {
             {category.name}
           </Link>
         ))}
+        {isSignedIn === false && (
+          <Link className="header-account-link" to="/login" onClick={closeMenu}>
+            Sign in / Sign up
+          </Link>
+        )}
       </nav>
       <Link to="/contact" onClick={closeMenu}>
   Contact
@@ -92,6 +144,22 @@ function Header({ cartCount, wishlistCount }) {
           <span aria-hidden="true">♧</span>
           <small>{cartCount}</small>
         </Link>
+
+        {isAdmin && (
+          <Link
+            className="header-listings-link"
+            to="/admin/listings"
+            onClick={closeMenu}
+          >
+            Admin / Listings
+          </Link>
+        )}
+
+        {isSignedIn && (
+          <button className="header-sign-out" type="button" onClick={handleSignOut}>
+            Sign out
+          </button>
+        )}
       </div>
     </header>
   )

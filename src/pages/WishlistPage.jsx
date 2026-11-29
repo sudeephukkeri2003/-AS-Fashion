@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import ProductGrid from '../components/ProductGrid.jsx'
-import { products } from '../data/products.js'
 
-function WishlistPage({ wishlist, onToggleWishlist, onAddToCart }) {
+function WishlistPage({ products, wishlist, onToggleWishlist, onAddToCart }) {
   const wishlistProducts = products.filter((product) =>
     wishlist.includes(product.id)
   )

@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
 import CategorySection from '../components/CategorySection.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
-import { products } from '../data/products.js'
 
-function HomePage({ onAddToCart, wishlist, onToggleWishlist }) {
+function HomePage({ products, onAddToCart, wishlist, onToggleWishlist, productsLoading }) {
   return (
     <main>
       <section className="hero">
@@ -14,13 +13,19 @@ function HomePage({ onAddToCart, wishlist, onToggleWishlist }) {
           <Link className="shop-button" to="/category/women">SHOP NOW <span aria-hidden="true">→</span></Link>
         </div>
       </section>
-      <CategorySection />
+      <CategorySection products={products} />
       <section className="section products-section">
         <div className="section-heading">
           <p>DISCOVER</p>
           <h2>Trending Now</h2>
         </div>
-        <ProductGrid products={products.slice(0, 4)} onAddToCart={onAddToCart} wishlist={wishlist} onToggleWishlist={onToggleWishlist} />
+        {productsLoading ? (
+          <p className="catalog-empty">Loading the latest collection…</p>
+        ) : products.length ? (
+          <ProductGrid products={products.slice(0, 4)} onAddToCart={onAddToCart} wishlist={wishlist} onToggleWishlist={onToggleWishlist} />
+        ) : (
+          <p className="catalog-empty">New pieces are coming soon. Please check back shortly.</p>
+        )}
         <div className="center-button"><Link className="outline-button" to="/category/men">VIEW ALL PRODUCTS</Link></div>
       </section>
       <section className="promo">
